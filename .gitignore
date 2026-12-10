@@ -1,0 +1,17 @@
+# Large raw/cleaned CSVs (games.csv is ~502 MB, exceeding GitHub's 100 MB limit)
+games.csv
+games_cleaned.csv
+
+# Node dependencies & Vite build outputs
+node_modules/
+steam-analytics/node_modules/
+steam-analytics/dist/
+steam-analytics/tsconfig.tsbuildinfo
+
+# Python & OS artifacts
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+*.log

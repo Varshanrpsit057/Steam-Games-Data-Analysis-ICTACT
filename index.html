@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Steam Games EDA Dashboard — Senior Data Analysis Report</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
+  <script src="dashboard_data.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <!-- Mobile Top Navigation Bar -->
+  <header class="mobile-topbar">
+    <div class="brand-title">Steam Games EDA</div>
+    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle Navigation">Menu</button>
+  </header>
+
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-icon">ST</div>
+        <div>
+          <div class="brand-title">Steam Games EDA</div>
+          <div class="brand-sub">Exploratory Data Analysis</div>
+        </div>
+      </div>
+
+      <div class="nav-label">Sections</div>
+      <ul class="nav-menu" id="navMenu">
+        <li><a class="nav-link active" href="#dashboard"><span class="nav-step">01</span> Dashboard Overview</a></li>
+        <li><a class="nav-link" href="#cleaning"><span class="nav-step">02</span> Data Cleaning</a></li>
+        <li><a class="nav-link" href="#statistics"><span class="nav-step">03</span> Statistical Analysis</a></li>
+        <li><a class="nav-link" href="#visualizations"><span class="nav-step">04</span> Visualizations</a></li>
+        <li><a class="nav-link" href="#transformation"><span class="nav-step">05</span> Data Transformation</a></li>
+        <li><a class="nav-link" href="#insights"><span class="nav-step">06</span> Key Insights</a></li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-pill" id="sidebarMeta">
+          Loading dataset snapshot...
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Presentation Content -->
+    <main class="main-content">
+      <!-- Hero Banner -->
+      <section class="hero-banner">
+        <div>
+          <h1>Steam Games Industry — Exploratory Data Analysis</h1>
+          <p>
+            End-to-end statistical and market analysis of the Steam catalog (updated through December 2026),
+            transforming <strong>154,221 raw records</strong> into <strong>145,798 clean, unique titles</strong> across pricing,
+            player reviews, genres, localization, playtime, and AI adoption.
+          </p>
+          <div class="hero-badges" id="heroBadges">
+            <span class="badge badge-highlight">Source: games.csv (154,221 &times; 46)</span>
+            <span class="badge">Cleaned: games_cleaned.csv (145,798 &times; 68)</span>
+            <span class="badge">Python Stack: Pandas &bull; NumPy &bull; Matplotlib &bull; Seaborn</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- 1. DASHBOARD OVERVIEW                                              -->
+      <!-- ================================================================== -->
+      <section class="section-block" id="dashboard">
+        <div class="section-header">
+          <div>
+            <h2>1. Executive Dashboard</h2>
+            <p>High-level dataset health metrics, pricing benchmarks, ratings, and market adoption KPIs computed directly from the dataset.</p>
+          </div>
+        </div>
+
+        <!-- KPI Cards (populated dynamically from dashboard_data.js) -->
+        <div class="kpi-grid" id="kpiGrid"></div>
+
+        <!-- Interactive Chart.js Panels -->
+        <div class="grid-2" style="margin-bottom: 20px;">
+          <div class="card">
+            <div class="controls-row">
+              <div>
+                <h3>Annual Steam Releases &amp; AI Surge</h3>
+                <p class="card-subtitle">Interactive view from 2012 to 2026</p>
+              </div>
+              <div class="pill-group" id="yearlyChartToggle">
+                <button class="pill-btn active" data-mode="counts" type="button">Release Volume</button>
+                <button class="pill-btn" data-mode="ai_share" type="button">AI Share (%)</button>
+              </div>
+            </div>
+            <div class="chart-canvas-wrap">
+              <canvas id="yearlyInteractiveChart"></canvas>
+              <div id="yearlyFallback" class="fallback-bars" hidden></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="controls-row">
+              <div>
+                <h3>Pricing Tiers vs. Market Performance</h3>
+                <p class="card-subtitle">Compare supply share, commercial traction, and sentiment</p>
+              </div>
+              <div class="pill-group" id="tierChartToggle">
+                <button class="pill-btn active" data-metric="success_50k_pct" type="button">50k+ Owners %</button>
+                <button class="pill-btn" data-metric="share_pct" type="button">Catalog Share %</button>
+                <button class="pill-btn" data-metric="median_score" type="button">Median Review %</button>
+              </div>
+            </div>
+            <div class="chart-canvas-wrap">
+              <canvas id="tierInteractiveChart"></canvas>
+              <div id="tierFallback" class="fallback-bars" hidden></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="controls-row">
+              <div>
+                <h3>Top 12 Genres Explorer</h3>
+                <p class="card-subtitle">Switch between catalog supply, commercial hit rate, and retention</p>
+              </div>
+              <div class="pill-group" id="genreChartToggle">
+                <button class="pill-btn active" data-metric="count" type="button">Titles</button>
+                <button class="pill-btn" data-metric="success_50k_pct" type="button">50k+ Rate %</button>
+                <button class="pill-btn" data-metric="median_playtime_hrs" type="button">Playtime (hrs)</button>
+              </div>
+            </div>
+            <div class="chart-canvas-wrap">
+              <canvas id="genreInteractiveChart"></canvas>
+              <div id="genreFallback" class="fallback-bars" hidden></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Top 10 Most-Reviewed Games on Steam</h3>
+            <p class="card-subtitle">Real flagship titles illustrating power-law dominance</p>
+            <div class="table-wrap" style="max-height: 295px; overflow-y: auto;">
+              <table id="topGamesTable">
+                <thead>
+                  <tr>
+                    <th>Game</th>
+                    <th class="num">Year</th>
+                    <th class="num">Price</th>
+                    <th class="num">Positive</th>
+                    <th class="num">Approval</th>
+                    <th class="num">Peak CCU</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- 2. DATA CLEANING                                                   -->
+      <!-- ================================================================== -->
+      <section class="section-block" id="cleaning">
+        <div class="section-header">
+          <div>
+            <h2>2. Data Cleaning Pipeline</h2>
+            <p>How raw anomalies, Steam Playtest stubs, duplicate AppIDs, sentinel zeros, and extreme outliers were audited and resolved.</p>
+          </div>
+        </div>
+
+        <div class="pipeline-steps" id="cleaningSteps"></div>
+
+        <div class="grid-2" style="margin-bottom: 20px;">
+          <div class="card">
+            <div class="controls-row">
+              <div>
+                <h3>Raw Missing Values Audit (1,761,907 Null Cells)</h3>
+                <p class="card-subtitle">All 24 raw columns containing missing values before cleaning</p>
+              </div>
+              <input class="search-input" id="nullSearch" type="search" placeholder="Filter column name..." />
+            </div>
+            <div class="table-wrap" style="max-height: 320px; overflow-y: auto;">
+              <table id="nullAuditTable">
+                <thead>
+                  <tr>
+                    <th>Column</th>
+                    <th class="num">Null Count</th>
+                    <th class="num">Null %</th>
+                    <th>Action Taken</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Tukey IQR Outlier Detection &amp; Domain Decisions</h3>
+            <p class="card-subtitle">Separating real blockbuster hits from data artifacts and enterprise software</p>
+            <div class="table-wrap" style="max-height: 320px; overflow-y: auto;">
+              <table id="outlierTable">
+                <thead>
+                  <tr>
+                    <th>Metric</th>
+                    <th class="num">IQR</th>
+                    <th class="num">Upper Fence</th>
+                    <th class="num">Outliers</th>
+                    <th class="num">Max</th>
+                    <th>Decision</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- 3. STATISTICAL ANALYSIS                                            -->
+      <!-- ================================================================== -->
+      <section class="section-block" id="statistics">
+        <div class="section-header">
+          <div>
+            <h2>3. Statistical Analysis &amp; Distribution Findings</h2>
+            <p>Beginner-friendly guide to descriptive statistics, normality testing, skewness, and kurtosis across the Steam catalog.</p>
+          </div>
+        </div>
+
+        <!-- Beginner Glossary -->
+        <div class="glossary-grid">
+          <div class="glossary-card">
+            <h4>Mean, Median &amp; Mode</h4>
+            <p><strong>Mean</strong> is the arithmetic average, pulled upward by rare blockbusters. <strong>Median</strong> is the middle value (50th percentile), and <strong>Mode</strong> is the most common value (often $0 or 0 reviews on Steam).</p>
+          </div>
+          <div class="glossary-card">
+            <h4>Range, Std Dev &amp; Variance</h4>
+            <p><strong>Range</strong> (Max &minus; Min) shows total spread. <strong>Variance</strong> and <strong>Standard Deviation</strong> measure how far values stray from the mean; extreme hits make Std Dev much larger than the mean.</p>
+          </div>
+          <div class="glossary-card">
+            <h4>IQR (Interquartile Range)</h4>
+            <p><strong>IQR = Q3 &minus; Q1</strong> captures the middle 50% of games, ignoring extreme outliers. For Steam prices, Q1 is $0.99 and Q3 is $6.99 (IQR = $6.00).</p>
+          </div>
+          <div class="glossary-card">
+            <h4>Normal Distribution &amp; Skewness</h4>
+            <p>A symmetric bell curve has <strong>Skewness &approx; 0</strong>. Positive skew (&gt; 1) means a long right tail of massive hits; negative skew (&lt; -1) means scores cluster near 80–100%.</p>
+          </div>
+          <div class="glossary-card">
+            <h4>Excess Kurtosis</h4>
+            <p>A normal bell curve has <strong>Excess Kurtosis &approx; 0</strong>. High positive kurtosis (&gt; 100 to 50,000+) indicates heavy Pareto tails where 1% of games capture most reviews.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="controls-row">
+            <div>
+              <h3>Complete Statistical Summary Table</h3>
+              <p class="card-subtitle">Filter by analytical group or search any metric</p>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+              <div class="pill-group" id="statsFilterGroup">
+                <button class="pill-btn active" data-cat="All" type="button">All</button>
+                <button class="pill-btn" data-cat="Pricing" type="button">Pricing</button>
+                <button class="pill-btn" data-cat="Reviews" type="button">Reviews</button>
+                <button class="pill-btn" data-cat="Ratings" type="button">Ratings</button>
+                <button class="pill-btn" data-cat="Playtime" type="button">Playtime</button>
+                <button class="pill-btn" data-cat="Transformed" type="button">Log-Transformed</button>
+              </div>
+              <input class="search-input" id="statsSearch" type="search" placeholder="Search feature..." />
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table id="statsTable">
+              <thead>
+                <tr>
+                  <th>Feature</th>
+                  <th class="num">Count</th>
+                  <th class="num">Mean</th>
+                  <th class="num">Median</th>
+                  <th class="num">Mode</th>
+                  <th class="num">Range</th>
+                  <th class="num">Std Dev</th>
+                  <th class="num">Variance</th>
+                  <th class="num">IQR</th>
+                  <th class="num">Skewness</th>
+                  <th class="num">Kurtosis</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="callout-box">
+            <strong>What Do These Numbers Tell Us?</strong> Nearly all volume &amp; monetization metrics violate normality: <strong>Positive Reviews</strong> has a mean of <strong>864.6</strong> vs. a median of just <strong>2.0</strong> (Skew = 193.3, Kurtosis = 53,212). By contrast, player ratings (<strong>Review Score %</strong>, median <strong>81.4%</strong>) are moderately left-skewed (Skew = -1.04), and applying <code>log1p(Price)</code> reduces price skewness from <strong>25.06</strong> down to <strong>0.25</strong> (nearly normal).
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- 4. VISUALIZATIONS (MATPLOTLIB & SEABORN)                           -->
+      <!-- ================================================================== -->
+      <section class="section-block" id="visualizations">
+        <div class="section-header">
+          <div>
+            <h2>4. Visualizations &amp; Analytical Explanations</h2>
+            <p>All 8 Matplotlib and Seaborn charts generated in Python. Click any chart to inspect it full-screen.</p>
+          </div>
+        </div>
+
+        <div class="viz-stack" id="vizGallery"></div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- 5. DATA TRANSFORMATION & FEATURE ENGINEERING                       -->
+      <!-- ================================================================== -->
+      <section class="section-block" id="transformation">
+        <div class="section-header">
+          <div>
+            <h2>5. Data Transformation &amp; Feature Engineering</h2>
+            <p>How 38 new analytical variables were engineered (46 raw &rarr; 30 core &rarr; 68 clean columns) to prepare the dataset for modeling and BI.</p>
+          </div>
+        </div>
+
+        <div class="transform-grid">
+          <div class="card">
+            <h3>1. Temporal &amp; Era Features</h3>
+            <p class="card-subtitle">Parsed from raw string dates (<span class="code-pill">Release date</span>)</p>
+            <p style="font-size:0.86rem; color:var(--text-muted);">
+              Created <span class="code-pill">Release_date</span> (datetime), <span class="code-pill">Release_year</span>, <span class="code-pill">Release_month</span>,
+              <span class="code-pill">Release_quarter</span>, and <span class="code-pill">Release_era</span> (<code>Pre-2015</code>, <code>2015-2019</code>, <code>2020-2022</code>, <code>2023-2026</code>) to measure post-Steam Direct and Generative AI eras.
+            </p>
+          </div>
+
+          <div class="card">
+            <h3>2. Ownership Parsing &amp; Ordinal Encoding</h3>
+            <p class="card-subtitle">Converted interval strings like <code>"20000 - 50000"</code></p>
+            <p style="font-size:0.86rem; color:var(--text-muted);">
+              Split text intervals into <span class="code-pill">Owners_min</span>, <span class="code-pill">Owners_max</span>, <span class="code-pill">Estimated_owners_mid</span>,
+              a binary commercial benchmark <span class="code-pill">Success_50k_plus</span>, and ordinal <span class="code-pill">Owners_tier_encoded</span> (<code>0–14</code>).
+            </p>
+          </div>
+
+          <div class="card">
+            <h3>3. Pricing &amp; Log Normalization</h3>
+            <p class="card-subtitle">Stabilized heavy-tailed USD distributions</p>
+            <p style="font-size:0.86rem; color:var(--text-muted);">
+              Created <span class="code-pill">Is_free</span>, <span class="code-pill">Has_discount</span>, ordered <span class="code-pill">Price_tier</span> (6 tiers from Free to Outlier),
+              and <span class="code-pill">Log_price = log1p(Price)</span>, dropping skewness from 25.06 to 0.25.
+            </p>
+          </div>
+
+          <div class="card">
+            <h3>4. Review &amp; Playtime Metrics</h3>
+            <p class="card-subtitle">Unified review counts &amp; converted minutes to hours</p>
+            <p style="font-size:0.86rem; color:var(--text-muted);">
+              Engineered <span class="code-pill">Total_reviews</span>, <span class="code-pill">Review_score_pct</span>, <span class="code-pill">Sentiment_tier</span>,
+              <span class="code-pill">Log_positive</span>, <span class="code-pill">Average_playtime_hrs</span>, and <span class="code-pill">Average_playtime_hrs_clean</span> (filtering zero/bot outliers).
+            </p>
+          </div>
+
+          <div class="card">
+            <h3>5. Platform, Localization &amp; Genre Flags</h3>
+            <p class="card-subtitle">Quantified multi-OS &amp; multi-language reach</p>
+            <p style="font-size:0.86rem; color:var(--text-muted);">
+              Added <span class="code-pill">Platform_count</span> (0–3), <span class="code-pill">Is_cross_platform</span>, <span class="code-pill">Supported_language_count</span>,
+              <span class="code-pill">Language_bucket</span>, <span class="code-pill">Primary_genre</span>, <span class="code-pill">Is_indie</span>, <span class="code-pill">Is_multiplayer</span>, and <span class="code-pill">Is_software</span>.
+            </p>
+          </div>
+
+          <div class="card">
+            <h3>6. Why Selective Categorical Encoding?</h3>
+            <p class="card-subtitle">Avoiding unnecessary high-cardinality dummy explosion</p>
+            <p style="font-size:0.86rem; color:var(--text-muted);">
+              Only inherently binary flags (<code>0/1</code>) and ordered tiers (<span class="code-pill">Owners_tier_encoded</span>) were encoded. High-cardinality fields
+              (<span class="code-pill">Developers</span> ~91k unique, <span class="code-pill">Publishers</span> ~82k, <span class="code-pill">Tags</span> ~77k) were kept clean rather than one-hot encoded.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- 6. KEY INDUSTRY INSIGHTS                                           -->
+      <!-- ================================================================== -->
+      <section class="section-block" id="insights">
+        <div class="section-header">
+          <div>
+            <h2>6. Key Steam Industry Insights</h2>
+            <p>Actionable takeaways on market competition, pricing strategy, player behavior, and publishing concentration.</p>
+          </div>
+        </div>
+
+        <div class="grid-3" id="insightsGrid" style="margin-bottom: 22px;"></div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Top 12 Steam Publishers by Cumulative Positive Reviews</h3>
+            <p class="card-subtitle">Publisher share parsed safely without breaking ", Inc." or ", Ltd."</p>
+            <div class="table-wrap">
+              <table id="publishersTable">
+                <thead>
+                  <tr>
+                    <th>Publisher</th>
+                    <th class="num">Titles</th>
+                    <th class="num">Positive Reviews</th>
+                    <th class="num">Avg / Title</th>
+                    <th class="num">50k+ Rate</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Top 12 Community Tags &amp; Localization Summary</h3>
+            <p class="card-subtitle">Most frequent Steam tags alongside language localization traction</p>
+            <div class="table-wrap" style="margin-bottom: 16px; max-height: 220px; overflow-y: auto;">
+              <table id="tagsTable">
+                <thead>
+                  <tr>
+                    <th>Tag</th>
+                    <th class="num">Tagged Games</th>
+                    <th class="num">50k+ Owners Rate</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <div class="table-wrap">
+              <table id="langTable">
+                <thead>
+                  <tr>
+                    <th>Language Tier</th>
+                    <th class="num">Games</th>
+                    <th class="num">50k+ Rate</th>
+                    <th class="num">Median Reviews</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="page-footer">
+        <div>Generated directly from <strong>games.csv</strong> &amp; <strong>games_cleaned.csv</strong> via Python (Pandas, NumPy, Matplotlib, Seaborn).</div>
+        <div>145,798 Clean Titles &bull; 68 Columns &bull; Zero Dummy Data</div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Full-Screen Chart Lightbox Modal -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
+    <div class="lightbox-inner">
+      <div class="lightbox-top">
+        <strong id="lightboxTitle">Chart Preview</strong>
+        <button class="lightbox-close" id="lightboxClose" type="button">Close (Esc)</button>
+      </div>
+      <img id="lightboxImg" src="" alt="Expanded EDA Chart" />
+    </div>
+  </div>
+</body>
+</html>
